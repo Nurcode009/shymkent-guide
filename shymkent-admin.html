@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админ панель: орындарды енгізу</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1c2b2a;background:#f4f6f5;display:grid;grid-template-columns:420px 1fr;height:100vh}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:55vh 45vh;height:auto}#map{min-height:45vh}}
+aside{overflow:auto;padding:16px;background:#fff;border-right:1px solid #dde4e1}
+h1{font-size:1.15rem;margin:0 0 12px;color:#0e7c66}
+h3{font-size:.95rem;margin:18px 0 6px}
+label{display:block;font-size:.8rem;color:#5f6f6d;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #cfd8d4;border-radius:8px;font:inherit;font-size:.9rem}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{border:0;border-radius:8px;padding:9px 14px;background:#0e7c66;color:#fff;cursor:pointer;font:inherit;font-size:.9rem}
+button.g{background:#e4ebe8;color:#1c2b2a}button.r{background:#c0392b}
+.hint{font-size:.78rem;color:#5f6f6d;margin:4px 0}
+.item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f0;font-size:.88rem}
+.item span{flex:1}.item button{padding:5px 10px;font-size:.78rem}
+#map{width:100%;height:100%}
+#msg{font-size:.82rem;color:#0e7c66;min-height:18px;margin-top:6px}
+.th1{position:relative}.th1 img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block}.th1 b{position:absolute;right:2px;top:2px;background:#c0392b;color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;cursor:pointer}
+.pin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<aside>
+<h1>Жаңа орын қосу</h1>
+<div class="hint">Картаны басып, нүктені белгілеңіз. Координаталар өзі толады.</div>
+<label>Атауы *</label><input id="n">
+<div class="row"><div><label>Түрі</label><select id="t"><option value="his">Тарихи</option><option value="sac">Киелі</option><option value="both">Киелі әрі тарихи</option></select></div>
+<div><label>Қайда орналасқан</label><input id="loc" placeholder="Шымкент, ... ауданы"></div></div>
+<div class="row"><div><label>Бойлық (lon) *</label><input id="lon"></div><div><label>Ендік (lat) *</label><input id="lat"></div></div>
+<label>Қысқа сипаттама (карточкаға)</label><input id="d">
+<label>Тарихы (абзацтарды бос жолмен бөліңіз)</label><textarea id="h" style="min-height:120px"></textarea>
+<label>Қызықты деректер (әр жолға бір дерек)</label><textarea id="f"></textarea>
+<label>Суреттер (файл жүктеу немесе сілтеме)</label>
+<input type="file" id="file" accept="image/*" multiple>
+<div class="row" style="margin-top:6px"><input id="url" placeholder="https://... сурет сілтемесі"><button class="g" id="addurl" style="flex:0 0 auto">Қосу</button></div>
+<div class="hint">Жүктелген суреттер автоматты түрде кішірейтіліп сақталады. Өте көп сурет браузер жадын толтыруы мүмкін, сондықтан көп сурет үшін сілтемені қолданыңыз.</div>
+<div id="th" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+<label>Дереккөздер</label><input id="s">
+<label>Ескерту (міндетті емес)</label><input id="w">
+<div class="row" style="margin-top:12px"><button id="save">Сақтау</button><button class="g" id="reset">Тазалау</button></div>
+<div id="msg"></div>
+
+<h3>Барлық орындар</h3>
+<div class="hint">Бастапқы 9 орын да осында: оларды өзгертуге немесе жоюға болады.</div>
+<div id="list"></div>
+
+<h3>Деректерді тасымалдау (JSON)</h3>
+<div class="hint">Бұл деректер осы браузерде сақталады. Басқа құрылғыға немесе сайтқа көшіру үшін экспорттаңыз.</div>
+<textarea id="json" style="min-height:90px" placeholder="JSON осында шығады немесе осында қойып импорттаңыз"></textarea>
+<div class="row" style="margin-top:8px"><button class="g" id="exp">Экспорт</button><button class="g" id="imp">Импорт</button><button class="r" id="rst">Бастапқыға қайтару</button></div>
+</aside>
+<div id="map"></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="places-base.js"></script>
+<script>
+var KEY='shymkent_places_v2', OLD='shymkent_places', COL={sac:'#14a37f',his:'#d98a1c',both:'#7f5af0'};
+var list=load(), ed=-1, tmp=null, mk=[], imgs=[];
+function $(i){return document.getElementById(i)}
+function seed(old){
+  var b=JSON.parse(JSON.stringify(typeof BASE==='undefined'?[]:BASE));
+  if(old){try{b=b.concat(JSON.parse(localStorage.getItem(OLD)||'[]'))}catch(e){}}
+  return b;
+}
+function load(){
+  try{var v=localStorage.getItem(KEY);if(v){var a=JSON.parse(v);if(Array.isArray(a))return a}}catch(e){}
+  return seed(true);
+}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(list));return true}catch(e){say('Браузер сақтауға рұқсат бермеді. JSON экспортын қолданыңыз.');return false}}
+function say(t){$('msg').textContent=t}
+
+var map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[69.60,42.32],zoom:11,pitch:45,bearing:10});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+map.on('click',function(e){setC(e.lngLat.lng,e.lngLat.lat)});
+
+function setC(lon,lat){
+  $('lon').value=lon.toFixed(5);$('lat').value=lat.toFixed(5);
+  if(tmp)tmp.remove();
+  tmp=new maplibregl.Marker({color:'#c0392b',draggable:true}).setLngLat([lon,lat]).addTo(map);
+  tmp.on('dragend',function(){var p=tmp.getLngLat();$('lon').value=p.lng.toFixed(5);$('lat').value=p.lat.toFixed(5)});
+}
+
+function draw(){
+  mk.forEach(function(m){m.remove()});mk=[];
+  var box=$('list');box.textContent='';
+  if(!list.length){var e=document.createElement('div');e.className='hint';e.textContent='Әзірге орын жоқ.';box.appendChild(e)}
+  list.forEach(function(p,i){
+    var el=document.createElement('div');el.className='pin';el.style.background=COL[p.t]||'#888';
+    mk.push(new maplibregl.Marker({element:el}).setLngLat(p.c).addTo(map));
+    var r=document.createElement('div');r.className='item';
+    var s=document.createElement('span');s.textContent=(i+1)+'. '+p.n;
+    var b1=document.createElement('button');b1.className='g';b1.textContent='Өзгерту';b1.onclick=function(){edit(i)};
+    var b2=document.createElement('button');b2.className='r';b2.textContent='Жою';b2.onclick=function(){del(i)};
+    r.appendChild(s);r.appendChild(b1);r.appendChild(b2);box.appendChild(r);
+  });
+}
+
+function edit(i){
+  var p=list[i];ed=i;
+  $('n').value=p.n;$('t').value=p.t;$('loc').value=p.loc||'';$('d').value=p.d||'';
+  $('h').value=(p.h||[]).join('\n\n');$('f').value=(p.f||[]).join('\n');$('s').value=p.s||'';$('w').value=p.w||'';imgs=(p.img||[]).slice();thumbs();
+  setC(p.c[0],p.c[1]);map.flyTo({center:p.c,zoom:15});
+  $('save').textContent='Жаңарту';say('«'+p.n+'» өзгертілуде.');
+}
+function del(i){
+  if(!confirm('«'+list[i].n+'» орнын жою керек пе?'))return;
+  list.splice(i,1);if(store()){ed=-1;clearForm();draw();say('Жойылды.')}
+}
+function clearForm(){
+  ['n','loc','lon','lat','d','h','f','s','w'].forEach(function(k){$(k).value=''});
+  $('t').value='his';ed=-1;imgs=[];thumbs();$('save').textContent='Сақтау';
+  if(tmp){tmp.remove();tmp=null}
+}
+$('reset').onclick=function(){clearForm();say('')};
+
+$('save').onclick=function(){
+  var n=$('n').value.trim(),lon=parseFloat($('lon').value),lat=parseFloat($('lat').value);
+  if(!n){say('Атауын жазыңыз.');return}
+  if(isNaN(lon)||isNaN(lat)||lat<-90||lat>90||lon<-180||lon>180){say('Картаны басып, дұрыс координата белгілеңіз.');return}
+  var o={n:n,t:$('t').value,c:[lon,lat],loc:$('loc').value.trim(),d:$('d').value.trim(),
+    h:$('h').value.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean),
+    f:$('f').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),
+    s:$('s').value.trim(),img:imgs.slice()};
+  var w=$('w').value.trim();if(w)o.w=w;
+  if(!o.h.length)o.h=[o.d||'Толық мәлімет әзірге қосылмаған.'];
+  if(ed>=0)list[ed]=o;else list.push(o);
+  if(store()){say(ed>=0?'Жаңартылды.':'Сақталды.');clearForm();draw()}
+};
+
+$('exp').onclick=function(){
+  var t=JSON.stringify(list,null,2);$('json').value=t;
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='places.json';a.click()}catch(e){}
+  say('JSON дайын, көшіріп алуға болады.');
+};
+$('imp').onclick=function(){
+  try{
+    var a=JSON.parse($('json').value);
+    if(!Array.isArray(a))throw 0;
+    a.forEach(function(p){if(!p.n||!Array.isArray(p.c)||p.c.length!==2)throw 0});
+    if(!confirm('Қазіргі тізім осы '+a.length+' орынмен алмастырылады. Жалғастырамыз ба?'))return;
+    list=a;if(store()){draw();say('Импортталды.')}
+  }catch(e){say('JSON дұрыс емес. Әр орында n (атауы) және c ([lon,lat]) болуы керек.')}
+};
+
+function thumbs(){
+  var b=$('th');b.textContent='';
+  imgs.forEach(function(u,i){
+    var w=document.createElement('div');w.className='th1';
+    var im=document.createElement('img');im.src=u;
+    var x=document.createElement('b');x.textContent='×';x.onclick=function(){imgs.splice(i,1);thumbs()};
+    w.appendChild(im);w.appendChild(x);b.appendChild(w);
+  });
+}
+function shrink(file,cb){
+  var r=new FileReader();
+  r.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      cb(c.toDataURL('image/jpeg',0.75));
+    };
+    im.onerror=function(){say('«'+file.name+'» суретін оқи алмадым.')};
+    im.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+$('file').onchange=function(){
+  Array.prototype.forEach.call(this.files,function(f){shrink(f,function(u){imgs.push(u);thumbs()})});
+  this.value='';
+};
+$('addurl').onclick=function(){
+  var u=$('url').value.trim();
+  if(!/^https?:\/\//.test(u)){say('Сілтеме http:// немесе https:// деп басталуы керек.');return}
+  imgs.push(u);$('url').value='';thumbs();
+};
+$('rst').onclick=function(){
+  if(!confirm('Барлық өзгерістер мен қосылған орындар өшіріліп, тек бастапқы орындар қалады. Жалғастырамыз ба?'))return;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(OLD)}catch(e){}
+  list=seed(false);clearForm();draw();say('Бастапқы тізім қалпына келді.');
+};
+draw();
+</script>
+</body>
+</html>

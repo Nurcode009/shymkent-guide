@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шымкент: киелі және тарихи орындар гиді</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<style>
+html,body{margin:0;height:100%;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1c2b2a}
+#map{position:fixed;inset:0}
+#chips{position:fixed;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;max-width:70vw}
+#chips button{border:0;border-radius:99px;padding:8px 14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+#chips button.on{background:#0e7c66;color:#fff}
+#deck{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;overflow-x:auto;padding:10px 12px 14px;z-index:2}
+.card{flex:0 0 min(250px,76vw);background:#fff;border-radius:14px;padding:10px 13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:.85rem;border:2px solid transparent}
+.card.on{border-color:#0e7c66}
+.card b{display:block;margin-bottom:3px}
+.pin{width:28px;height:28px;border-radius:50%;border:3px solid #fff;color:#fff;font:700 12px/22px Arial;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer}
+#panel{position:fixed;z-index:3;right:12px;top:56px;bottom:128px;width:390px;max-width:calc(100vw - 24px);background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.35);overflow:auto;padding:16px 18px;display:none;line-height:1.55;font-size:.92rem}
+#panel.open{display:block}
+@media(max-width:700px){#panel{left:8px;right:8px;top:auto;bottom:118px;width:auto;max-height:52vh}}
+#panel h2{margin:0 28px 6px 0;font-size:1.2rem;color:#0e7c66}
+#panel h4{margin:14px 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:#5f6f6d}
+#panel p{margin:0 0 8px}#panel ul{margin:0;padding-left:18px}#panel li{margin-bottom:4px}
+.tag{font-size:.72rem;color:#fff;padding:2px 9px;border-radius:99px;margin-right:6px}
+.loc{font-size:.82rem;color:#5f6f6d}
+.src{font-size:.78rem;color:#5f6f6d}
+#x{position:absolute;right:10px;top:8px;border:0;background:#eef2f0;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}
+#panel .gal{display:flex;gap:6px;overflow-x:auto;margin:10px 0}#panel .gal img{height:110px;border-radius:8px;cursor:zoom-in;flex:0 0 auto}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;z-index:9;align-items:center;justify-content:center}#lb img{max-width:94vw;max-height:90vh;border-radius:8px}
+.note{background:#fff6e0;border-radius:8px;padding:8px 10px;font-size:.82rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="chips"></div>
+<div id="panel"><button id="x" aria-label="Жабу">✕</button><div id="pc"></div></div>
+<div id="deck"></div>
+<div id="lb" onclick="this.style.display='none'"><img alt=""></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="places-base.js"></script>
+<script>
+var PLACES=null;
+try{var v=localStorage.getItem('shymkent_places_v2');if(v)PLACES=JSON.parse(v)}catch(e){}
+if(!Array.isArray(PLACES)){
+  PLACES=JSON.parse(JSON.stringify(typeof BASE==='undefined'?[]:BASE));
+  try{PLACES=PLACES.concat(JSON.parse(localStorage.getItem('shymkent_places')||'[]'))}catch(e){}
+}
+PLACES=PLACES.filter(function(p){return p&&p.n&&Array.isArray(p.c)&&p.c.length===2}).map(function(p){p.h=p.h||[];p.f=p.f||[];p.s=p.s||'';p.loc=p.loc||'';p.d=p.d||'';p.t=p.t||'his';p.img=(p.img||[]).filter(function(u){return /^(data:image\/|https?:\/\/)/.test(u)});return p});
+var COL={sac:'#14a37f',his:'#d98a1c',both:'#7f5af0'},NM={sac:'Киелі',his:'Тарихи',both:'Киелі әрі тарихи'};
+var map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[69.60,42.32],zoom:12.5,pitch:60,bearing:20,maxPitch:75});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+var deck=document.getElementById('deck'),panel=document.getElementById('panel'),pc=document.getElementById('pc'),cur=null;
+function open(p,i){
+ cur=p;PLACES.forEach(function(q){q.card.className='card'+(q===p?' on':'')});
+ map.flyTo({center:p.c,zoom:p.far?10:15.5,pitch:62,bearing:30,speed:.8});
+ var h='<h2>'+(i+1)+'. '+p.n+'</h2><span class="tag" style="background:'+COL[p.t]+'">'+NM[p.t]+'</span><span class="loc">'+p.loc+'</span>';
+ if(p.img&&p.img.length)h+='<div class="gal">'+p.img.map(function(u){return '<img alt="'+p.n.replace(/"/g,'')+'" src="'+u.replace(/"/g,'%22')+'" onclick="zoom(this.src)">'}).join('')+'</div>';
+ h+='<h4>Тарихы</h4>'+p.h.map(function(x){return '<p>'+x+'</p>'}).join('');
+ if(p.f.length)h+='<h4>Қызықты деректер</h4><ul>'+p.f.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
+ if(p.w)h+='<div class="note">'+p.w+'</div>';
+ h+='<h4>Дереккөздер</h4><div class="src">'+p.s+'</div>';
+ pc.innerHTML=h;panel.className='open';panel.scrollTop=0;
+ p.card.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+}
+PLACES.forEach(function(p,i){
+ var el=document.createElement('div');el.className='pin';el.style.background=COL[p.t];el.textContent=i+1;
+ p.m=new maplibregl.Marker({element:el}).setLngLat(p.c).addTo(map);
+ el.addEventListener('click',function(){open(p,i)});
+ var c=document.createElement('div');c.className='card';c.innerHTML='<b>'+(i+1)+'. '+p.n+'</b>'+p.d;
+ c.onclick=function(){open(p,i)};p.card=c;deck.appendChild(c);
+});
+function zoom(u){var l=document.getElementById('lb');l.firstChild.src=u;l.style.display='flex'}
+document.getElementById('x').onclick=function(){panel.className=''};
+var chips=document.getElementById('chips');
+[['all','Барлығы'],['sac','Киелі'],['his','Тарихи']].forEach(function(x){
+ var b=document.createElement('button');b.textContent=x[1];if(x[0]==='all')b.className='on';
+ b.onclick=function(){
+  chips.querySelectorAll('button').forEach(function(y){y.className=''});b.className='on';
+  PLACES.forEach(function(p){var ok=x[0]==='all'||p.t===x[0]||p.t==='both';
+   p.card.style.display=ok?'':'none';p.m.getElement().style.display=ok?'':'none'});
+ };
+ chips.appendChild(b);
+});
+</script>
+</body>
+</html>
