@@ -32,9 +32,10 @@ button.g{background:#e4ebe8;color:#1c2b2a}button.r{background:#c0392b}
 <h1>Жаңа орын қосу</h1>
 <div class="hint">Картаны басып, нүктені белгілеңіз. Координаталар өзі толады.</div>
 <label>Атауы *</label><input id="n">
-<div class="row"><div><label>Түрі</label><select id="t"><option value="his">Тарихи</option><option value="sac">Киелі</option><option value="both">Киелі әрі тарихи</option></select></div>
+<div class="row"><div><label>Түрі</label><select id="t"><option value="his">Тарихи</option><option value="cul">Мәдени</option><option value="nat">Табиғи</option><option value="sac">Киелі</option><option value="both">Киелі әрі тарихи</option></select></div>
 <div><label>Қайда орналасқан</label><input id="loc" placeholder="Шымкент, ... ауданы"></div></div>
 <div class="row"><div><label>Бойлық (lon) *</label><input id="lon"></div><div><label>Ендік (lat) *</label><input id="lat"></div></div>
+<label>Маршрут</label><select id="r"><option value="">Жоқ</option><option value="heritage">Тарихи мұра маршруты</option><option value="nature">Табиғи демалыс маршруты</option></select>
 <label>Қысқа сипаттама (карточкаға)</label><input id="d">
 <label>Тарихы (абзацтарды бос жолмен бөліңіз)</label><textarea id="h" style="min-height:120px"></textarea>
 <label>Қызықты деректер (әр жолға бір дерек)</label><textarea id="f"></textarea>
@@ -61,7 +62,7 @@ button.g{background:#e4ebe8;color:#1c2b2a}button.r{background:#c0392b}
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script src="places-base.js"></script>
 <script>
-var KEY='shymkent_places_v2', OLD='shymkent_places', COL={sac:'#14a37f',his:'#d98a1c',both:'#7f5af0'};
+var KEY='shymkent_places_v2', OLD='shymkent_places', COL={his:'#d64545',cul:'#2f6fdb',nat:'#2f9e44',sac:'#8e5bd6',both:'#e08a00'};
 var list=load(), ed=-1, tmp=null, mk=[], imgs=[];
 function $(i){return document.getElementById(i)}
 function seed(old){
@@ -105,7 +106,7 @@ function draw(){
 function edit(i){
   var p=list[i];ed=i;
   $('n').value=p.n;$('t').value=p.t;$('loc').value=p.loc||'';$('d').value=p.d||'';
-  $('h').value=(p.h||[]).join('\n\n');$('f').value=(p.f||[]).join('\n');$('s').value=p.s||'';$('w').value=p.w||'';imgs=(p.img||[]).slice();thumbs();
+  $('h').value=(p.h||[]).join('\n\n');$('f').value=(p.f||[]).join('\n');$('s').value=p.s||'';$('w').value=p.w||'';$('r').value=p.r||'';imgs=(p.img||[]).slice();thumbs();
   setC(p.c[0],p.c[1]);map.flyTo({center:p.c,zoom:15});
   $('save').textContent='Жаңарту';say('«'+p.n+'» өзгертілуде.');
 }
@@ -115,7 +116,7 @@ function del(i){
 }
 function clearForm(){
   ['n','loc','lon','lat','d','h','f','s','w'].forEach(function(k){$(k).value=''});
-  $('t').value='his';ed=-1;imgs=[];thumbs();$('save').textContent='Сақтау';
+  $('t').value='his';$('r').value='';ed=-1;imgs=[];thumbs();$('save').textContent='Сақтау';
   if(tmp){tmp.remove();tmp=null}
 }
 $('reset').onclick=function(){clearForm();say('')};
@@ -127,7 +128,9 @@ $('save').onclick=function(){
   var o={n:n,t:$('t').value,c:[lon,lat],loc:$('loc').value.trim(),d:$('d').value.trim(),
     h:$('h').value.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean),
     f:$('f').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),
-    s:$('s').value.trim(),img:imgs.slice()};
+    s:$('s').value.trim(),img:imgs.slice(),id:(ed>=0&&list[ed].id)||('u'+Date.now().toString(36))};
+  if($('r').value)o.r=$('r').value;
+  if(ed>=0&&list[ed].g)o.g=list[ed].g;
   var w=$('w').value.trim();if(w)o.w=w;
   if(!o.h.length)o.h=[o.d||'Толық мәлімет әзірге қосылмаған.'];
   if(ed>=0)list[ed]=o;else list.push(o);
@@ -187,6 +190,7 @@ $('rst').onclick=function(){
   try{localStorage.removeItem(KEY);localStorage.removeItem(OLD)}catch(e){}
   list=seed(false);clearForm();draw();say('Бастапқы тізім қалпына келді.');
 };
+(function(){var ch=false;list.forEach(function(p,i){if(!p.id){p.id='u'+i+Date.now().toString(36);ch=true}});if(ch)store()})();
 draw();
 </script>
 </body>

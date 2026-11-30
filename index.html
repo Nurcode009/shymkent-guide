@@ -8,7 +8,7 @@
 <style>
 html,body{margin:0;height:100%;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1c2b2a}
 #map{position:fixed;inset:0}
-#chips{position:fixed;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;max-width:70vw}
+#chips{position:fixed;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;max-width:calc(100vw - 70px)}
 #chips button{border:0;border-radius:99px;padding:8px 14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 #chips button.on{background:#0e7c66;color:#fff}
 #deck{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;overflow-x:auto;padding:10px 12px 14px;z-index:2}
@@ -28,6 +28,52 @@ html,body{margin:0;height:100%;font-family:Segoe UI,Roboto,Arial,sans-serif;colo
 #x{position:absolute;right:10px;top:8px;border:0;background:#eef2f0;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}
 #panel .gal{display:flex;gap:6px;overflow-x:auto;margin:10px 0}#panel .gal img{height:110px;border-radius:8px;cursor:zoom-in;flex:0 0 auto}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;z-index:9;align-items:center;justify-content:center}#lb img{max-width:94vw;max-height:90vh;border-radius:8px}
+.lk{display:inline-block;margin:0 8px 6px 0;padding:7px 12px;border-radius:99px;background:#0e7c66;color:#fff;text-decoration:none;font-size:.82rem}
+#stats{position:fixed;z-index:3;left:12px;top:72px;bottom:128px;width:370px;background:#f6f9f8;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden;display:none;flex-direction:column;font-size:.86rem;color:#1c2b2a}
+#stats.open{display:flex}
+@media(max-width:1250px){#stats{top:120px}}
+@media(max-width:700px){#stats{right:8px;left:8px;width:auto;top:auto;bottom:118px;max-height:60vh}}
+.s-h{background:linear-gradient(135deg,#0e7c66,#14a37f);color:#fff;padding:14px 16px 12px;position:relative;flex:0 0 auto}
+.s-h h2{margin:0;font-size:1.15rem}.s-h p{margin:2px 0 0;opacity:.85;font-size:.78rem}
+.s-x{position:absolute;right:10px;top:10px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer}
+.s-tabs{display:flex;gap:6px;padding:10px 12px 6px;flex:0 0 auto}
+.s-t{flex:1;border:0;border-radius:99px;padding:7px 4px;background:#e3ece8;cursor:pointer;font:inherit;font-size:.8rem;color:#1c2b2a}
+.s-t.on{background:#0e7c66;color:#fff}
+.s-body{overflow:auto;padding:4px 14px 10px;flex:1}
+.s-fn{font-size:.68rem;color:#667a76;padding:8px 14px 10px;border-top:1px solid #e0e8e5;flex:0 0 auto}
+.s-body h4{margin:16px 0 6px;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:#5f6f6d}
+.s-kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.s-k{border-radius:12px;padding:10px;color:#fff}
+.s-k b{display:block;font-size:1.25rem;line-height:1.15}
+.s-k span{font-size:.72rem;opacity:.92;display:block}
+.s-k em{font-style:normal;font-size:.7rem;background:rgba(255,255,255,.22);border-radius:99px;padding:1px 7px;display:inline-block;margin-top:4px}
+.g1{background:linear-gradient(135deg,#0e7c66,#1fb58c)}.g2{background:linear-gradient(135deg,#d97706,#f5a623)}.g3{background:linear-gradient(135deg,#d64545,#ef7a7a)}.g4{background:linear-gradient(135deg,#2f6fdb,#6aa0f5)}
+.s-row{display:flex;align-items:center;gap:12px}
+.s-dn{width:112px;height:112px;flex:0 0 auto}
+.s-dv{font-size:15px;font-weight:700;fill:#1c2b2a}.s-ds{font-size:8px;fill:#667a76}
+.s-lg{display:flex;flex-direction:column;gap:5px;font-size:.78rem}
+.s-lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.s-b{margin-bottom:8px}
+.s-bl{display:flex;justify-content:space-between;gap:8px;font-size:.8rem}
+.s-bt{height:7px;background:#e3ece8;border-radius:99px;overflow:hidden;margin-top:3px}
+.s-bt i{display:block;height:100%;border-radius:99px}
+.s-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e6eeeb;font-size:.8rem}
+.s-kv b{text-align:right}
+.s-warn{background:#fff1d6;color:#7a4e00;border-radius:10px;padding:8px 10px;font-size:.78rem;margin-top:8px}
+.s-pc{background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.s-pc:hover{box-shadow:0 2px 8px rgba(14,124,102,.3)}
+.s-pm b{display:block;font-size:1.2rem;color:#0e7c66}.s-pm span{font-size:.72rem;color:#667a76}
+.s-pn{font-weight:600;text-align:right;font-size:.82rem}
+.s-big{font-size:1.5rem;font-weight:700;color:#0e7c66;margin:6px 0}
+.s-tot{text-align:right;font-size:.85rem;margin-top:4px}
+#stats input[type=range]{width:100%;accent-color:#0e7c66}
+#stbtn{position:fixed;z-index:3;left:12px;bottom:128px;border:0;border-radius:99px;padding:9px 16px;background:#0e7c66;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none}
+.psb{background:#eaf6f1;border-radius:12px;padding:10px 12px;margin:10px 0}
+.ps-n{font-size:.78rem;color:#5b4a00;background:#fff1d6;border-radius:8px;padding:6px 8px;margin-top:8px}
+.ps-m{font-size:1.5rem;font-weight:700;color:#0e7c66;line-height:1.1}
+.ps-s{font-size:.78rem;color:#5f6f6d;margin-bottom:6px}
+.ps-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #eef2f0;font-size:.84rem}
+.ps-r b{text-align:right}
 .note{background:#fff6e0;border-radius:8px;padding:8px 10px;font-size:.82rem;margin-top:10px}
 </style>
 </head>
@@ -35,10 +81,13 @@ html,body{margin:0;height:100%;font-family:Segoe UI,Roboto,Arial,sans-serif;colo
 <div id="map"></div>
 <div id="chips"></div>
 <div id="panel"><button id="x" aria-label="Жабу">✕</button><div id="pc"></div></div>
+<div id="stats"></div>
+<button id="stbtn">Статистика</button>
 <div id="deck"></div>
 <div id="lb" onclick="this.style.display='none'"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script src="places-base.js"></script>
+<script src="stats.js"></script>
 <script>
 var PLACES=null;
 try{var v=localStorage.getItem('shymkent_places_v2');if(v)PLACES=JSON.parse(v)}catch(e){}
@@ -47,14 +96,21 @@ if(!Array.isArray(PLACES)){
   try{PLACES=PLACES.concat(JSON.parse(localStorage.getItem('shymkent_places')||'[]'))}catch(e){}
 }
 PLACES=PLACES.filter(function(p){return p&&p.n&&Array.isArray(p.c)&&p.c.length===2}).map(function(p){p.h=p.h||[];p.f=p.f||[];p.s=p.s||'';p.loc=p.loc||'';p.d=p.d||'';p.t=p.t||'his';p.img=(p.img||[]).filter(function(u){return /^(data:image\/|https?:\/\/)/.test(u)});return p});
-var COL={sac:'#14a37f',his:'#d98a1c',both:'#7f5af0'},NM={sac:'Киелі',his:'Тарихи',both:'Киелі әрі тарихи'};
+var COL={his:'#d64545',cul:'#2f6fdb',nat:'#2f9e44',sac:'#8e5bd6',both:'#e08a00'},NM={his:'Тарихи',cul:'Мәдени',nat:'Табиғи',sac:'Киелі',both:'Киелі әрі тарихи'};
 var map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[69.60,42.32],zoom:12.5,pitch:60,bearing:20,maxPitch:75});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 var deck=document.getElementById('deck'),panel=document.getElementById('panel'),pc=document.getElementById('pc'),cur=null;
 function open(p,i){
+ if(window.innerWidth<900&&stp){stp.className='';stb.style.display='block'}
  cur=p;PLACES.forEach(function(q){q.card.className='card'+(q===p?' on':'')});
  map.flyTo({center:p.c,zoom:p.far?10:15.5,pitch:62,bearing:30,speed:.8});
  var h='<h2>'+(i+1)+'. '+p.n+'</h2><span class="tag" style="background:'+COL[p.t]+'">'+NM[p.t]+'</span><span class="loc">'+p.loc+'</span>';
+ var qn=encodeURIComponent(p.n+', Қазақстан');
+ h+='<p style="margin:10px 0 0"><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+qn+'">Google Maps-та ашу</a><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+qn+'">Жол салу</a></p>';
+ if(p.g)h+='<div class="loc" style="margin-top:6px">Google бағасы: '+p.g+' / 5 (жоба құжаты бойынша, шамамен, өзгеруі мүмкін)</div>';
+ var sp=ST&&ST.places&&ST.places[p.id];
+ if(sp){h+='<div class="psb"><h4 style="margin-top:0">Статистика</h4><div class="ps-m">'+esc(sp.main)+'</div><div class="ps-s">'+esc(sp.sub)+'</div>'+(sp.rows||[]).map(function(r){return '<div class="ps-r"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'}).join('')+(sp.note?'<div class="ps-n">'+esc(sp.note)+'</div>':'')+'</div>'}
+
  if(p.img&&p.img.length)h+='<div class="gal">'+p.img.map(function(u){return '<img alt="'+p.n.replace(/"/g,'')+'" src="'+u.replace(/"/g,'%22')+'" onclick="zoom(this.src)">'}).join('')+'</div>';
  h+='<h4>Тарихы</h4>'+p.h.map(function(x){return '<p>'+x+'</p>'}).join('');
  if(p.f.length)h+='<h4>Қызықты деректер</h4><ul>'+p.f.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
@@ -73,15 +129,108 @@ PLACES.forEach(function(p,i){
 function zoom(u){var l=document.getElementById('lb');l.firstChild.src=u;l.style.display='flex'}
 document.getElementById('x').onclick=function(){panel.className=''};
 var chips=document.getElementById('chips');
-[['all','Барлығы'],['sac','Киелі'],['his','Тарихи']].forEach(function(x){
+var FILTERS=[['all','Барлығы'],['his','Тарихи'],['cul','Мәдени'],['nat','Табиғи'],['sac','Киелі'],['route:heritage','Тарихи мұра маршруты'],['route:nature','Табиғи демалыс маршруты']];
+function inF(p,k,rk){if(k==='all')return true;if(rk)return p.r===rk;return p.t===k||(p.t==='both'&&(k==='his'||k==='sac'))}
+function setRoute(key){
+ if(map.getLayer('rt'))map.removeLayer('rt');
+ if(map.getSource('rt'))map.removeSource('rt');
+ if(!key)return;
+ var pts=PLACES.filter(function(p){return p.r===key}).map(function(p){return p.c});
+ if(pts.length<2)return;
+ map.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:pts}}});
+ map.addLayer({id:'rt',type:'line',source:'rt',paint:{'line-color':key==='heritage'?'#d64545':'#2f9e44','line-width':5,'line-dasharray':[2,1.5]}});
+ var bb=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(function(q){bb.extend(q)});
+ map.fitBounds(bb,{padding:90,pitch:55,maxZoom:15.5});
+}
+function applyFilter(k){
+ var rk=k.indexOf('route:')===0?k.slice(6):null;
+ PLACES.forEach(function(p){var ok=inF(p,k,rk);p.card.style.display=ok?'':'none';p.m.getElement().style.display=ok?'':'none'});
+ if(map.isStyleLoaded())setRoute(rk);else map.once('load',function(){setRoute(rk)});
+}
+FILTERS.forEach(function(x){
  var b=document.createElement('button');b.textContent=x[1];if(x[0]==='all')b.className='on';
- b.onclick=function(){
-  chips.querySelectorAll('button').forEach(function(y){y.className=''});b.className='on';
-  PLACES.forEach(function(p){var ok=x[0]==='all'||p.t===x[0]||p.t==='both';
-   p.card.style.display=ok?'':'none';p.m.getElement().style.display=ok?'':'none'});
- };
+ b.onclick=function(){chips.querySelectorAll('button').forEach(function(y){y.className=''});b.className='on';applyFilter(x[0])};
  chips.appendChild(b);
 });
+var ST=(typeof STATS!=='undefined')?STATS:null;
+var stp=document.getElementById('stats'),stb=document.getElementById('stbtn'),stab='city';
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(n){return Number(n).toLocaleString('ru-RU')}
+function pc1(a,b){return (a/b*100).toFixed(1).replace('.',',')}
+function bars(rows,col,unit){
+ var mx=Math.max.apply(null,rows.map(function(r){return r[1]}));
+ return rows.map(function(r){return '<div class="s-b"><div class="s-bl"><span>'+esc(r[0])+'</span><b>'+num(r[1])+(unit||'')+'</b></div><div class="s-bt"><i style="width:'+Math.max(3,Math.round(r[1]/mx*100))+'%;background:'+col+'"></i></div></div>'}).join('');
+}
+function donut(parts,big,small){
+ var t=0;parts.forEach(function(p){t+=p.v});
+ var r=42,C=2*Math.PI*r,off=0,s='<svg viewBox="0 0 110 110" class="s-dn">';
+ parts.forEach(function(p){var d=p.v/t*C;s+='<circle cx="55" cy="55" r="'+r+'" fill="none" stroke="'+p.c+'" stroke-width="15" stroke-dasharray="'+d+' '+(C-d)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 55 55)"/>';off+=d});
+ return s+'<text x="55" y="53" text-anchor="middle" class="s-dv">'+big+'</text><text x="55" y="66" text-anchor="middle" class="s-ds">'+small+'</text></svg>';
+}
+function legend(parts){return '<div class="s-lg">'+parts.map(function(p){return '<span><i style="background:'+p.c+'"></i>'+esc(p.l)+': <b>'+num(p.v)+'</b></span>'}).join('')+'</div>'}
+function kv(rows){return rows.map(function(r){return '<div class="s-kv"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'}).join('')}
+function vCity(){
+ var c=ST.city,m=c.monuments,h='';
+ h+='<div class="s-kp"><div class="s-k g1"><b>'+num(c.tourists)+'</b><span>турист · 2024</span><em>+'+String(c.growth).replace('.',',')+'% өсім</em></div>'
+  +'<div class="s-k g2"><b>'+num(c.foreign)+'</b><span>шетелдік турист · 2024</span><em>'+pc1(c.foreign,c.tourists)+'%</em></div>'
+  +'<div class="s-k g3"><b>'+m.total+'</b><span>тарихи-мәдени мұра нысаны</span></div>'
+  +'<div class="s-k g4"><b>'+c.routes+'</b><span>туристік маршрут</span></div></div>';
+ var tp=[{v:c.domestic,c:'#0e7c66',l:'Қазақстан азаматтары'},{v:c.foreign,c:'#e08a00',l:'Шетелдік туристер'}];
+ h+='<h4>2024 жылғы туристер құрамы</h4><div class="s-row">'+donut(tp,pc1(c.foreign,c.tourists)+'%','шетелдік')+legend(tp)+'</div>';
+ h+='<h4>Шетелдік туристер: негізгі елдер (2024, алғашқы жарты жыл)</h4>'+bars(c.countries,'#e08a00',' адам');
+ h+='<h4>Қонақүйлер мен орналастыру орындары</h4>'+bars(c.hotels,'#2f6fdb','');
+ h+=kv([['2026: қонақүй нөмірлері',num(c.h2026.rooms)],['2026: төсек-орын',num(c.h2026.beds)],['2026 қаңтар–маусым: келушілер',num(c.h2026.visitors)],['2026 қаңтар–маусым: қызмет көлемі',c.h2026.revenue]]);
+ h+='<h4>Қаржы және инвестиция</h4>'+kv(c.money);
+ var mp=m.cats.map(function(x){return {v:x[1],c:x[2],l:x[0]}});
+ h+='<h4>Тарихи-мәдени мұра, 2026</h4><div class="s-row">'+donut(mp,String(m.total),'нысан')+legend(mp)+'</div>';
+ h+='<div class="s-warn">Мемлекеттік қорғауда: '+m.republican+' республикалық және '+m.local+' жергілікті маңызы бар нысан, барлығы '+(m.republican+m.local)+' (шамамен '+Math.round((m.republican+m.local)/m.total*100)+'%).</div>';
+ h+='<h4>Музейлер, 2026 жылдың алғашқы 9 айы</h4>'+kv(c.museums);
+ return h;
+}
+function vPlaces(){
+ var h='<div class="s-warn">Бұл сандарды қосуға болмайды: жылдары, есептеу тәсілдері және келушілер санаттары әртүрлі. Бір адам бірнеше нысанға баруы мүмкін.</div>';
+ ST.order.forEach(function(id){
+  var s=ST.places[id],p=null;PLACES.forEach(function(q){if(q.id===id)p=q});
+  if(!s||!p)return;
+  h+='<div class="s-pc" data-id="'+esc(id)+'"><div class="s-pm"><b>'+esc(s.main)+'</b><span>'+esc(s.sub)+'</span></div><div class="s-pn">'+esc(p.n)+'</div></div>';
+ });
+ return h+'<div class="s-fn" style="border:0;padding:10px 0 0">Нысанды басқанда, ол картада ашылады.</div>';
+}
+function vEco(){
+ var h='<div class="s-warn">Бұл жоба құжатындағы шартты модель. Нақты түсім немесе таза пайда емес.</div>';
+ h+='<h4>Бір туристің бір күндік шығыны</h4>'+bars(ST.spend,'#0e7c66',' ₸');
+ var t=0;ST.spend.forEach(function(r){t+=r[1]});
+ h+='<div class="s-tot">Барлығы: <b>'+num(t)+' ₸</b></div>';
+ h+='<h4>Туристер санын таңдаңыз</h4><input type="range" id="trs" min="100" max="10000" step="100" value="1000"><div class="s-big" id="trv"></div><div id="trb"></div>';
+ return h;
+}
+function calc(n){
+ var t=0;ST.spend.forEach(function(r){t+=r[1]});
+ var v=document.getElementById('trv'),b=document.getElementById('trb');
+ if(!v||!b)return;
+ v.textContent=num(n)+' турист: '+num(n*t)+' ₸';
+ b.innerHTML=kv(ST.spend.map(function(r){return [r[0],num(r[1]*n)+' ₸']}));
+}
+function stat(){
+ if(!ST){stp.innerHTML='<div class="s-body">stats.js файлы табылмады.</div>';return}
+ var tabs=[['city','Қала'],['places','Нысандар'],['eco','Есеп']];
+ stp.innerHTML='<div class="s-h"><button class="s-x" id="sxc" aria-label="Жабу">✕</button><h2>Статистика</h2><p>Шымкент · туризм және мұра</p></div>'
+  +'<div class="s-tabs">'+tabs.map(function(x){return '<button class="s-t'+(x[0]===stab?' on':'')+'" data-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'
+  +'<div class="s-body">'+(stab==='city'?vCity():stab==='places'?vPlaces():vEco())+'</div><div class="s-fn">'+esc(ST.source)+'</div>';
+ if(stab==='eco')calc(1000);
+}
+stat();
+stp.addEventListener('click',function(e){
+ if(e.target.id==='sxc'){stp.className='';stb.style.display='block';return}
+ var t=e.target.closest('.s-t');if(t){stab=t.dataset.tab;stat();return}
+ var b=e.target.closest('.s-pc');if(!b)return;
+ PLACES.forEach(function(p,i){if(p.id===b.dataset.id)open(p,i)});
+});
+stp.addEventListener('input',function(e){if(e.target.id==='trs')calc(+e.target.value)});
+stb.onclick=function(){stp.className='open';stb.style.display='none'};
+if(window.innerWidth>=900)stp.className='open';else stb.style.display='block';
+var qp=new URLSearchParams(location.search).get('p');
+if(qp){var hit=-1;PLACES.forEach(function(p,i){if(p.id===qp)hit=i});if(hit>=0)map.once('load',function(){open(PLACES[hit],hit)})}
 </script>
 </body>
 </html>

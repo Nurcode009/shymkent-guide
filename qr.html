@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>QR-кодтар: стендтерге арналған карточкалар</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1c2b2a;background:#f4f6f5}
+.bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #dde4e1;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.bar label{font-size:.78rem;color:#5f6f6d;display:block;margin-bottom:3px}
+.bar input,.bar select{padding:8px 10px;border:1px solid #cfd8d4;border-radius:8px;font:inherit;font-size:.9rem}
+#base{width:min(460px,90vw)}
+button{border:0;border-radius:8px;padding:9px 14px;background:#0e7c66;color:#fff;cursor:pointer;font:inherit;font-size:.9rem}
+button.g{background:#e4ebe8;color:#1c2b2a}
+.hint{font-size:.8rem;color:#5f6f6d;padding:8px 16px;max-width:900px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,300px),1fr));gap:14px;padding:14px 16px 30px}
+.card{background:#fff;border:1px solid #dde4e1;border-radius:14px;padding:16px;text-align:center;border-top:8px solid var(--c);break-inside:avoid;page-break-inside:avoid}
+.card h3{margin:0 0 4px;font-size:1.05rem;line-height:1.25}
+.tag{display:inline-block;font-size:.72rem;color:#fff;padding:2px 10px;border-radius:99px;background:var(--c);margin-bottom:10px}
+.qr{display:flex;justify-content:center;margin:6px 0}
+.qr canvas,.qr img{width:var(--q,200px)!important;height:var(--q,200px)!important}
+.pick{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 16px 6px;font-size:.82rem}
+.desc{font-size:.82rem;margin:4px 0 6px;color:#44524f}
+.st{font-size:.82rem;font-weight:600;color:#0e7c66;margin-bottom:4px}
+.scan{font-weight:600;font-size:.9rem;margin-top:6px}
+.url{font-size:.62rem;color:#5f6f6d;word-break:break-all;margin-top:4px}
+.dl{margin-top:8px;padding:5px 10px;font-size:.78rem}
+@media print{
+  .bar,.hint,.dl,.pick{display:none!important}
+  body{background:#fff}
+  #grid{padding:0;gap:8mm;grid-template-columns:repeat(2,1fr)}
+  .card{border:1px solid #999}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+<div><label>Сайт адресі (QR осы адреске апарады)</label><input id="base"></div>
+<div><label>Өлшемі</label><select id="size"><option value="160">Шағын</option><option value="220" selected>Орташа</option><option value="300">Үлкен</option></select></div>
+<button id="upd">Жаңарту</button>
+<button class="g" id="p6">Стендке: 6 нысан</button>
+<button class="g" id="pall">Барлығы</button>
+<button class="g" id="prt">Басып шығару / PDF</button>
+</div>
+<div class="hint">1. Сайтты жариялағаннан кейін, жоғарыдағы өріске нақты адресті жазып «Жаңарту» басыңыз. 2. «Басып шығару» арқылы қағазға немесе PDF-ке шығарыңыз, немесе әр карточкадағы «PNG жүктеу» батырмасын қолданыңыз. 3. Басып шығарғаннан кейін бір кодты телефонмен сканерлеп тексеріңіз. Адрес өзгерсе, кодтарды қайта жасау керек.</div>
+<div class="pick" id="pick"></div>
+<div id="grid"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="places-base.js"></script>
+<script src="stats.js"></script>
+<script>
+var COL={his:'#d64545',cul:'#2f6fdb',nat:'#2f9e44',sac:'#8e5bd6',both:'#e08a00'},NM={his:'Тарихи',cul:'Мәдени',nat:'Табиғи',sac:'Киелі',both:'Киелі әрі тарихи'};
+function $(i){return document.getElementById(i)}
+function places(){
+  var L=null;
+  try{var v=localStorage.getItem('shymkent_places_v2');if(v)L=JSON.parse(v)}catch(e){}
+  if(!Array.isArray(L)){
+    L=JSON.parse(JSON.stringify(typeof BASE==='undefined'?[]:BASE));
+    try{L=L.concat(JSON.parse(localStorage.getItem('shymkent_places')||'[]'))}catch(e){}
+  }
+  return L.filter(function(p){return p&&p.n&&p.id});
+}
+$('base').value=location.href.replace(/[^\/]*$/,'').replace(/\?.*$/,'')+'index.html';
+function link(id){var b=$('base').value.trim();return b+(b.indexOf('?')>=0?'&':'?')+'p='+encodeURIComponent(id)}
+function draw(){
+  var g=$('grid');g.textContent='';
+  var q=parseInt($('size').value,10);
+  g.style.setProperty('--q',q+'px');g.style.setProperty('--w',(q+90)+'px');
+  if(typeof QRCode==='undefined'){g.textContent='QR кітапханасы жүктелмеді. Интернет байланысын тексеріп, бетті жаңартыңыз.';return}
+  places().filter(function(p){return sel[p.id]}).forEach(function(p){
+    var c=document.createElement('div');c.className='card';c.style.setProperty('--c',COL[p.t]||'#888');
+    var h=document.createElement('h3');h.textContent=p.n;
+    var t=document.createElement('span');t.className='tag';t.textContent=NM[p.t]||'';
+    var ds=null,sx=null,sp=(typeof STATS!=='undefined'&&STATS.places)?STATS.places[p.id]:null;
+    if(p.d){ds=document.createElement('div');ds.className='desc';ds.textContent=p.d}
+    if(sp&&sp.main&&sp.main!=='—'){sx=document.createElement('div');sx.className='st';sx.textContent=sp.main+' · '+sp.sub}
+    var qr=document.createElement('div');qr.className='qr';
+    var s=document.createElement('div');s.className='scan';s.textContent='Телефонмен сканерлеңіз';
+    var u=document.createElement('div');u.className='url';u.textContent=link(p.id);
+    var d=document.createElement('button');d.className='dl g';d.textContent='PNG жүктеу';
+    c.appendChild(h);c.appendChild(t);if(ds)c.appendChild(ds);if(sx)c.appendChild(sx);c.appendChild(qr);c.appendChild(s);c.appendChild(u);c.appendChild(d);
+    $('grid').appendChild(c);
+    new QRCode(qr,{text:link(p.id),width:400,height:400,correctLevel:QRCode.CorrectLevel.M});
+    d.onclick=function(){
+      var cv=qr.querySelector('canvas');if(!cv)return;
+      var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='qr-'+p.id+'.png';a.click();
+    };
+  });
+}
+var PRESET=['shymkala','ordabasy','koshkar-ata','dendropark','tur-muzey','sairam-muzey'],sel={};
+function buildPick(){
+  var b=$('pick');b.textContent='';
+  places().forEach(function(p){
+    var l=document.createElement('label'),i=document.createElement('input');
+    i.type='checkbox';i.checked=!!sel[p.id];
+    i.onchange=function(){sel[p.id]=i.checked;draw()};
+    l.appendChild(i);l.appendChild(document.createTextNode(' '+p.n));b.appendChild(l);
+  });
+}
+function setSel(ids){sel={};ids.forEach(function(id){sel[id]=true});buildPick();draw()}
+$('p6').onclick=function(){setSel(PRESET)};
+$('pall').onclick=function(){setSel(places().map(function(p){return p.id}))};
+$('upd').onclick=draw;$('size').onchange=draw;$('prt').onclick=function(){window.print()};
+setSel(PRESET);
+</script>
+</body>
+</html>
